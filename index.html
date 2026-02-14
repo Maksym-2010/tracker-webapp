@@ -12,6 +12,7 @@
             --button-color: var(--tg-theme-button-color, #3390ec);
             --button-text-color: var(--tg-theme-button-text-color, #fff);
             --secondary-bg: var(--tg-theme-secondary-bg-color, #f1f1f1);
+            --danger-color: #ff3b30; /* Колір для кнопки видалення */
         }
 
         body {
@@ -30,54 +31,79 @@
             padding: 15px;
             border-radius: 12px;
             margin-bottom: 15px;
-            position: relative;
+            /* Прибрали position: relative, бо кнопка видалення тепер не абсолютна */
             animation: fadeIn 0.3s ease;
         }
 
-        .input-group { margin-bottom: 10px; }
+        .input-group { margin-bottom: 15px; }
         label { display: block; font-size: 12px; opacity: 0.7; margin-bottom: 5px; }
 
         input {
             width: 100%;
-            padding: 10px;
-            border: 1px solid #ccc;
+            padding: 12px;
+            border: 1px solid #ddd; /* Трохи світліша рамка */
             border-radius: 8px;
             background: var(--bg-color);
             color: var(--text-color);
             box-sizing: border-box;
             outline: none;
+            font-size: 14px;
         }
+        input:focus { border-color: var(--button-color); }
+
+        /* --- ПРИБИРАЄМО СТРІЛОЧКИ В NUMBER INPUT --- */
+        /* Для Chrome, Safari, Edge, Opera */
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        /* Для Firefox */
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+        /* ------------------------------------------- */
 
         .price-row { display: flex; gap: 10px; }
 
-        .btn-remove {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            background: #ff3b30;
-            color: white;
-            border: none;
-            border-radius: 50%;
-            width: 24px;
-            height: 24px;
-            cursor: pointer;
-            font-weight: bold;
+        /* Нові стилі для кнопки видалення */
+        .action-row {
             display: flex;
-            align-items: center;
-            justify-content: center;
+            justify-content: center; /* Центруємо кнопку */
+            margin-top: 10px;
+        }
+
+        .btn-remove {
+            background-color: transparent;
+            color: var(--danger-color);
+            border: 1px solid var(--danger-color);
+            padding: 8px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .btn-remove:hover {
+            background-color: var(--danger-color);
+            color: white;
         }
 
         #add-btn {
             width: 100%;
-            padding: 12px;
+            padding: 15px;
             background-color: transparent;
             border: 2px dashed var(--button-color);
             color: var(--button-color);
             border-radius: 12px;
             cursor: pointer;
             font-weight: bold;
-            margin-bottom: 80px; /* Місце для нижньої кнопки */
+            font-size: 16px;
+            margin-bottom: 80px;
+            transition: background-color 0.2s;
         }
+        #add-btn:hover { background-color: rgba(51, 144, 236, 0.1); }
 
         #main-btn {
             position: fixed;
@@ -89,10 +115,11 @@
             color: var(--button-text-color);
             border: none;
             border-radius: 12px;
-            font-size: 16px;
+            font-size: 18px;
             font-weight: bold;
             cursor: pointer;
             text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
         }
 
         @keyframes fadeIn {
@@ -113,17 +140,14 @@
 
     <script>
         let tg = window.Telegram.WebApp;
-        tg.expand(); // Розгорнути на весь екран
+        tg.expand();
 
         const container = document.getElementById('items-container');
 
-        // Функція створення нового блоку
         function addNewRow() {
             const div = document.createElement('div');
             div.className = 'item-row';
             div.innerHTML = `
-                <button class="btn-remove" onclick="this.parentElement.remove()">-</button>
-
                 <div class="input-group">
                     <label>Назва товару / Бренд</label>
                     <input type="text" class="keyword-input" placeholder="Напр: Nike Tech Fleece">
@@ -136,14 +160,16 @@
                         <input type="number" class="max-input" placeholder="До">
                     </div>
                 </div>
+
+                <div class="action-row">
+                    <button class="btn-remove" onclick="this.closest('.item-row').remove()">Видалити</button>
+                </div>
             `;
             container.appendChild(div);
         }
 
-        // Додаємо один рядок одразу при запуску
         addNewRow();
 
-        // Функція відправки даних боту
         function sendData() {
             const rows = document.querySelectorAll('.item-row');
             let data = [];
@@ -167,7 +193,6 @@
                 return;
             }
 
-            // Відправляємо JSON боту
             tg.sendData(JSON.stringify(data));
         }
     </script>
