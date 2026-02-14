@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Налаштування пошуку</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root {
+            --bg-color: var(--tg-theme-bg-color, #fff);
+            --text-color: var(--tg-theme-text-color, #000);
+            --button-color: var(--tg-theme-button-color, #3390ec);
+            --button-text-color: var(--tg-theme-button-text-color, #fff);
+            --secondary-bg: var(--tg-theme-secondary-bg-color, #f1f1f1);
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: sans-serif;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        h2 { text-align: center; margin-bottom: 20px; }
+
+        .item-row {
+            background-color: var(--secondary-bg);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            position: relative;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .input-group { margin-bottom: 10px; }
+        label { display: block; font-size: 12px; opacity: 0.7; margin-bottom: 5px; }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            background: var(--bg-color);
+            color: var(--text-color);
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        .price-row { display: flex; gap: 10px; }
+
+        .btn-remove {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #ff3b30;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #add-btn {
+            width: 100%;
+            padding: 12px;
+            background-color: transparent;
+            border: 2px dashed var(--button-color);
+            color: var(--button-color);
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-bottom: 80px; /* Місце для нижньої кнопки */
+        }
+
+        #main-btn {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            padding: 15px;
+            background-color: var(--button-color);
+            color: var(--button-text-color);
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Налаштування фільтрів</h2>
+
+    <div id="items-container">
+        </div>
+
+    <button id="add-btn" onclick="addNewRow()">+ Додати ще товар</button>
+    <button id="main-btn" onclick="sendData()">Зберегти та почати</button>
+
+    <script>
+        let tg = window.Telegram.WebApp;
+        tg.expand(); // Розгорнути на весь екран
+
+        const container = document.getElementById('items-container');
+
+        // Функція створення нового блоку
+        function addNewRow() {
+            const div = document.createElement('div');
+            div.className = 'item-row';
+            div.innerHTML = `
+                <button class="btn-remove" onclick="this.parentElement.remove()">-</button>
+
+                <div class="input-group">
+                    <label>Назва товару / Бренд</label>
+                    <input type="text" class="keyword-input" placeholder="Напр: Nike Tech Fleece">
+                </div>
+
+                <div class="input-group">
+                    <label>Ціна (USD/EUR)</label>
+                    <div class="price-row">
+                        <input type="number" class="min-input" placeholder="Від">
+                        <input type="number" class="max-input" placeholder="До">
+                    </div>
+                </div>
+            `;
+            container.appendChild(div);
+        }
+
+        // Додаємо один рядок одразу при запуску
+        addNewRow();
+
+        // Функція відправки даних боту
+        function sendData() {
+            const rows = document.querySelectorAll('.item-row');
+            let data = [];
+
+            rows.forEach(row => {
+                const keyword = row.querySelector('.keyword-input').value.trim();
+                const min = row.querySelector('.min-input').value;
+                const max = row.querySelector('.max-input').value;
+
+                if (keyword) {
+                    data.push({
+                        query: keyword,
+                        min_price: min ? parseFloat(min) : null,
+                        max_price: max ? parseFloat(max) : null
+                    });
+                }
+            });
+
+            if (data.length === 0) {
+                tg.showPopup({title: 'Помилка', message: 'Додайте хоча б один товар!'});
+                return;
+            }
+
+            // Відправляємо JSON боту
+            tg.sendData(JSON.stringify(data));
+        }
+    </script>
+</body>
+</html>
